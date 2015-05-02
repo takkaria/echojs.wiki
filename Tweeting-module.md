@@ -1,13 +1,19 @@
-Short term plan:
-* Add a worker process running alongside the node server
-* At the beginning of the day, or when it starts, it randomly chooses a time during the day in which to tweet and chooses one of the upcoming events.  when the time comes, tweet it.
-* Also use this new worker process to send emails instead of blocking on the main thread
+Introduce two new processes, `clock` and `worker`.  Use these to control interactions between Echo and the outside world.
 
-Open questions:
-* Should we run a clock process which communicates with one or more worker processes or just have a clock process which also does running?  Answer: A clock and a worker, because that's better for mail sending too.
-* Should we tweet events when they're approved?  Admins tend to approve them in a batch so this will just flood twitter, maybe unpleasantly.
+## `worker`
 
-Long term plan: (architecture astronauting)
-* Each day has three slots, morning/afternoon/evening, which are posted pseudo-randomly throughout the day
-* These are populated ahead of time and can be edited by admins
-* Perhaps add hashtags to events when they're added for inclusion?
+This process connects to a [beanstalkd](http://kr.github.io/beanstalkd/) server for its task-queue.  It has one command, 'tweet', which takes a given event and tweets it using the Twitter API.
+
+### Future plans
+
+We can use this to send emails off the main thread, too.
+
+## `clock`
+
+This process uses [node-cron](https://github.com/ncb000gt/node-cron) to choose an event to tweet once a day.  This event is selected semi-randomly: it should be coming up in the near future, but it needn't be the next event.  Then this event is queued for the worker to run at a randomly-chosen time during the day.
+
+### Future plans
+
+It would be nice to evolve this into something more sophisticated, where tweets are editable by admins rather than being completely automatic.  Sometimes there's more than one event coming up on a day, so it would be good to work out how to tweet all of these without being spammy, perhaps using max 3 slots per day (morning, afternoon, evening).
+
+Also, this could be used to post to Facebook an 'upcoming events' list every Monday morning (or Sunday afternoon).
