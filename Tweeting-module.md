@@ -2,7 +2,7 @@ Introduce two new processes, `clock` and `worker`.  Use these to control interac
 
 ## `worker`
 
-This process connects to a [beanstalkd](http://kr.github.io/beanstalkd/) server for its task-queue.  It has one command, 'tweet', which takes a given event and tweets it using the Twitter API.
+This process connects to a [beanstalkd](http://kr.github.io/beanstalkd/) server for its task-queue.  It has one command, 'tweet', which takes a given event and tweets it using the Twitter API.  Perhaps we should use an URL-shortening service like [the bitly API](http://dev.bitly.com/links.html#v3_shorten) to make more room for tweets.
 
 ### Future plans
 
